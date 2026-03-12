@@ -1,82 +1,83 @@
 ﻿# NexusBot
 
-NexusBot is a modular Discord bot built with **discord.js**, **Express**, and **MongoDB**.  
-It started as a clean base for moderation and tickets, and grew into a more complete community bot with a web dashboard, custom ticket panel builder, XP system, rank cards, and server-specific configuration.
+NexusBot is a modular Discord bot built with **discord.js**, **Express**, and **MongoDB**.
+It started as a clean base for moderation and tickets, and grew into a more complete community bot with a web dashboard, visual editors, XP system, rank cards, reaction roles, and server-specific configuration.
 
-The goal of the project is simple: keep it practical, self-hostable, and easy to extend without turning the codebase into a mess.
+The goal is straightforward: keep it practical, self-hostable, and easy to extend without overcomplicating things.
 
 ---
 
 ## Features
 
 ### Moderation
-- `/ban`
-- `/kick`
-- `/timeout`
-- `/warn`
-- `/warnings`
-- `/clear`
-- Persistent warnings stored in MongoDB
+- `/ban`, `/kick`, `/timeout`
+- `/warn` and `/warnings` with persistent storage
+- `/clear` with user filter
 - Configurable moderation log channel
 
 ### Tickets
-- Ticket panel command with button-based opening
-- Private ticket channels
-- Support role access
+- Button-based ticket opening
+- Private ticket channels with staff role access
 - Ticket transcripts saved as HTML
 - Ticket records stored in MongoDB
-- Ticket panel fully configurable from the dashboard:
-  - embed title
-  - embed description
-  - embed color
-  - button text
-  - button color
-- Live preview of the ticket embed directly in the dashboard
+- Full ticket panel customization from the dashboard:
+  - embed title, description, and color
+  - button text and button color
+  - live preview while editing
 
 ### Automations
-- Welcome message system
-- Leave/member logs
+- Welcome message system with variables
+- Leave/member logging
 - Autorole for new members
-- Per-server automation settings
+- Per-server configuration
 
 ### Leveling
-- XP system based on chat activity
-- Level-up detection
+- XP earned through chat activity (with cooldown)
+- Level-up notifications
 - `/rank` command with generated rank card image
 - `/leaderboard` command
 - Web leaderboard page in the dashboard
 
+### Reaction Roles
+- Visual editor in the dashboard to build role panels
+- Support for buttons or dropdown menus
+- Add multiple roles with custom labels and emojis
+- Live preview of the panel while building
+- Send to any channel directly from the dashboard
+- Members click to toggle roles on/off
+- Multiple panels per server
+
 ### Dashboard
 - Discord OAuth2 login
-- Server list with manageable guilds
-- Server-specific configuration page
-- Ticket customization tools
-- Clean and simple UI focused on usability
+- Server list showing manageable guilds
+- Server-specific settings page
+- Ticket panel editor with live preview
+- Role panel editor with live preview
+- Leaderboard page
+- Quick links section for fast navigation
 
 ### Bot Core
 - Modular slash command loader
-- Event loader
-- Component loader for buttons, modals, and select menus
+- Event handler
+- Component handler for buttons, modals, and select menus
 - Cooldown system
-- Friendly error handling
+- Permission checks
+- Centralized error handling
 - MongoDB-backed configuration per guild
 
 ---
 
 ## Stack
 
-- **Node.js** 18+
-- **JavaScript**
-- **discord.js** v14
-- **Express**
-- **EJS**
-- **MongoDB**
-- **Mongoose**
-- **Discord OAuth2**
-- **dotenv**
-- **ESLint**
-- **Prettier**
-- **canvas** (for rank cards)
+- Node.js 18+
+- JavaScript
+- discord.js v14
+- Express
+- EJS
+- MongoDB + Mongoose
+- Discord OAuth2
+- canvas
+- dotenv
 
 ---
 
@@ -111,128 +112,98 @@ Getting Started
 Prerequisites
 Node.js 18 or newer
 MongoDB (local or Atlas)
-A Discord application with a bot token
-A Discord application configured with OAuth2 redirect
+A Discord application with bot token and OAuth2 configured
 Installation
 Bash
 
 git clone https://github.com/davizin713/nexusbot.git
 cd nexusbot
 npm install
-Environment Configuration
-Copy the example file:
-
+Environment
 Bash
 
 cp .env.example .env
-Then fill your .env file with your own values:
+Fill in your .env:
 
 env
 
-# Discord
 BOT_TOKEN=your_bot_token_here
 CLIENT_ID=your_client_id
 CLIENT_SECRET=your_client_secret
-GUILD_ID=your_dev_guild_id_for_testing
+GUILD_ID=your_dev_guild_id
 
-# MongoDB
 MONGO_URI=mongodb://localhost:27017/nexusbot
 
-# Dashboard
 DASHBOARD_PORT=3000
-SESSION_SECRET=change_this_to_something_random
+SESSION_SECRET=any_random_string
 CALLBACK_URL=http://localhost:3000/auth/callback
-Discord Setup
-In the Discord Developer Portal:
-
-Bot
-Enable:
+Discord Developer Portal
+Under Bot, enable:
 
 Server Members Intent
 Message Content Intent
-OAuth2
-Add this redirect URL:
+Under OAuth2, add redirect:
 
-txt
+text
 
 http://localhost:3000/auth/callback
-Deploy Commands
+Deploy and Run
 Bash
 
 npm run deploy
-If GUILD_ID is set, commands will be deployed instantly to that server for testing.
-
-Run the Project
-Bash
-
 npm start
-The dashboard will be available at:
+Dashboard available at http://localhost:3000.
 
-txt
-
-http://localhost:3000
-Main Commands
+Commands
 Utility
-/ping
-/avatar
-/userinfo
-/serverinfo
-/roleinfo
-/rank
-/leaderboard
+Command	Description
+/ping	Bot latency
+/avatar	User avatar
+/userinfo	User details
+/serverinfo	Server details
+/roleinfo	Role details
+/rank	XP rank card
+/leaderboard	Server XP ranking
 Moderation
-/ban
-/kick
-/timeout
-/warn
-/warnings
-/clear
+Command	Description
+/ban	Ban a member
+/kick	Kick a member
+/timeout	Timeout a member
+/warn	Warn a member
+/warnings	View warnings
+/clear	Bulk delete messages
 Tickets
-/ticket-panel
+Command	Description
+/ticket-panel	Send ticket panel
 Admin
-/setup-logs
-/setup-welcome
-/setup-autorole
-/setup-tickets
-Dashboard Highlights
-The dashboard currently allows you to:
-
-configure moderation logs
-configure welcome messages
-configure autorole
-configure ticket category and staff role
-customize the ticket panel embed
-customize ticket button text and color
-preview the ticket panel live before saving
-view a server leaderboard page
-Why this project exists
-There are a lot of Discord bots that do everything and somehow still feel limited.
-
-NexusBot is my attempt at building a bot that feels more maintainable and practical:
-
-one codebase
-modular structure
-usable dashboard
-solid database models
-enough features to run a real server
-easy to keep expanding
+Command	Description
+/setup-logs	Set log channel
+/setup-welcome	Configure welcome
+/setup-autorole	Set autorole
+/setup-tickets	Configure tickets
+Dashboard Pages
+Home -- bot stats
+Server list -- pick a server to manage
+Server settings -- moderation, welcome, autorole, tickets
+Ticket editor -- customize embed and button with live preview
+Role panels -- create, edit, and send reaction role panels
+Role panel editor -- visual builder with live Discord mockup
+Leaderboard -- server XP ranking table
 Roadmap
-Things that would be great to add next:
-
-level rewards / role rewards
-reaction roles from dashboard
-custom commands
-message edit/delete logging
-dashboard analytics
-better transcript viewer
-multi-panel ticket presets
-theme improvements in dashboard
+Level rewards (roles at certain levels)
+Custom commands from dashboard
+Message edit/delete logging
+Dashboard analytics and stats
+Better transcript viewer
+Multi-panel ticket presets
+Embed builder tool
 Contributing
-If you want to contribute, feel free to fork the repo and open a pull request.
+Fork the repo, make your changes, open a PR.
 
-A few basic expectations:
+Keep it clean:
 
-keep the code style consistent
-avoid unnecessary abstraction
-prefer small, focused changes
-run formatting/linting if needed
+consistent code style
+small focused changes
+no unnecessary abstraction
+License
+MIT -- see LICENSE
