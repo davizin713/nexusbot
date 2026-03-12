@@ -1,6 +1,7 @@
 ﻿const { Router } = require('express');
 const { requireAuth, requireGuildAccess } = require('../middlewares/auth');
 const { getConfig } = require('../../src/services/guildConfigService');
+const { getLeaderboard, getTotalXpForLevel } = require('../../src/services/levelService');
 
 const router = Router();
 
@@ -57,6 +58,37 @@ router.get('/:guildId', requireAuth, requireGuildAccess, async (req, res) => {
     roles,
     success: req.query.saved === '1',
   });
+});
+
+router.get('/:guildId/leaderboard', requireAuth, requireGuildAccess, async (req, res) => {
+  const { guildId } = req.params;
+  const guild = res.locals.client.guilds.cache.get(guildId);
+
+  if (!guild) {
+    return res.render('error', { message: "Bot isn't in that server." });
+  }
+
+  const rawLb = await getLeaderboard(guildId, 25);
+
+  // enriquecer com dados do discord
+  const leaderboard = [];
+  for (const entry of rawLb) {
+    const member = await guild.members.fetch(entry.userId).catch(() => null);
+    const currentLevelXp = getTotalXpForLevel(entry.level);
+    const nextLevelXp = getTotalXpForLevel(entry.level + 1);
+    const xpIntoLevel = entry.xp - currentLevelXp;
+    const xpNeeded = nextLevelXp - currentLevelXp;
+    const progress = Math.min(Math.round((xpIntoLevel / xpNeeded) * 100), 100);
+
+    leaderboard.push({
+      ...entry,
+      displayName: member ? member.displayName : 'Unknown User',
+      avatarURL: member ? member.user.displayAvatarURL({ size: 64 }) : null,
+      progress,
+    });
+  }
+
+  res.render('leaderboard', { guild, leaderboard });
 });
 
 module.exports = router;

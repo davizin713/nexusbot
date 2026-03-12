@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= guild.name %> Leaderboard | NexusBot</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .lb-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+    .lb-table th { text-align: left; color: var(--text-dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+    .lb-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); }
+    .lb-row:hover { background: rgba(88,101,242,0.05); }
+    .lb-rank { font-weight: 700; font-size: 1.1rem; width: 60px; }
+    .lb-user { display: flex; align-items: center; gap: 0.75rem; }
+    .lb-avatar { width: 40px; height: 40px; border-radius: 50%; }
+    .lb-name { font-weight: 600; color: #fff; }
+    .lb-level { color: #5865f2; font-weight: 700; font-size: 1.1rem; }
+    .lb-xp { color: var(--text-dim); }
+    .lb-bar-bg { background: #2a2d3a; border-radius: 6px; height: 8px; width: 150px; overflow: hidden; }
+    .lb-bar-fill { height: 100%; background: linear-gradient(90deg, #5865f2, #8b9cf7); border-radius: 6px; }
+    .lb-medal { font-size: 1.3rem; }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><a href="/">NexusBot</a></div>
+  <div class="nav-links">
+    <% if(user){ %>
+      <a href="/dashboard">Servers</a>
+      <span class="nav-user">
+        <% if(user.avatar){ %><img src="https://cdn.discordapp.com/avatars/<%=user.id%>/<%=user.avatar%>.png?size=32" class="nav-avatar"><% } %>
+        <%=user.username%>
+      </span>
+      <a href="/auth/logout" class="btn btn-sm">Logout</a>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-primary btn-sm">Login with Discord</a>
+    <% } %>
+  </div>
+</nav>
+
+<main class="container" style="max-width: 800px;">
+  <a href="/dashboard/<%=guild.id%>" class="back-link">&larr; Back to settings</a>
+  <div class="page-header">
+    <h2>🏆 <%=guild.name%> Leaderboard</h2>
+    <p>Top members ranked by XP and level.</p>
+  </div>
+
+  <% if(leaderboard.length === 0) { %>
+    <p style="color: var(--text-dim); text-align: center; padding: 3rem 0;">No one has earned XP yet. Members earn XP by chatting in the server!</p>
+  <% } else { %>
+    <table class="lb-table">
+      <thead>
+        <tr><th>#</th><th>Member</th><th>Level</th><th>XP</th><th>Progress</th></tr>
+      </thead>
+      <tbody>
+        <% leaderboard.forEach(function(entry, i) { %>
+          <tr class="lb-row">
+            <td class="lb-rank">
+              <% if(i === 0) { %><span class="lb-medal">🥇</span>
+              <% } else if(i === 1) { %><span class="lb-medal">🥈</span>
+              <% } else if(i === 2) { %><span class="lb-medal">🥉</span>
+              <% } else { %><%= i + 1 %><% } %>
+            </td>
+            <td>
+              <div class="lb-user">
+                <% if(entry.avatarURL) { %><img src="<%=entry.avatarURL%>" class="lb-avatar"><% } else { %><div class="lb-avatar" style="background:#5865f2;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">?</div><% } %>
+                <span class="lb-name"><%= entry.displayName %></span>
+              </div>
+            </td>
+            <td class="lb-level"><%= entry.level %></td>
+            <td class="lb-xp"><%= entry.xp.toLocaleString() %></td>
+            <td>
+              <div class="lb-bar-bg"><div class="lb-bar-fill" style="width: <%= entry.progress %>%"></div></div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</main>
+
+<footer class="footer">NexusBot &mdash; Open Source</footer>
+</body>
+</html>
