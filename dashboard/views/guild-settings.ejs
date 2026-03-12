@@ -1,0 +1,188 @@
+<% const title = guild.name + ' Settings' %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= guild.name %> Settings | NexusBot</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* Estilos do Mockup do Discord */
+    .layout-split { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+    @media (max-width: 850px) { .layout-split { grid-template-columns: 1fr; } }
+    
+    .preview-sticky { position: sticky; top: 90px; }
+    .discord-mockup { background: #36393f; border-radius: 8px; padding: 1.5rem; font-family: 'gg sans', 'Noto Sans', sans-serif; color: #dcddde; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    .mockup-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+    .mockup-avatar { width: 40px; height: 40px; border-radius: 50%; background: #5865f2; }
+    .mockup-name { color: #fff; font-weight: 600; font-size: 1rem; }
+    .mockup-tag { color: #8e9297; font-size: 0.75rem; background: #5865f2; color: #fff; padding: 2px 4px; border-radius: 3px; margin-left: 5px; }
+    
+    .discord-embed { background: #2f3136; border-left: 4px solid #5865f2; border-radius: 4px; padding: 1rem 1.2rem; margin-top: 0.5rem; max-width: 450px; }
+    .discord-embed-title { color: #fff; font-weight: 600; font-size: 1rem; margin-bottom: 0.5rem; }
+    .discord-embed-desc { font-size: 0.875rem; line-height: 1.375; white-space: pre-wrap; }
+    
+    .discord-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 1rem; padding: 0.5rem 1rem; border-radius: 3px; font-size: 0.875rem; font-weight: 500; color: #fff; }
+    .btn-Primary { background: #5865f2; }
+    .btn-Success { background: #2d7d46; }
+    .btn-Danger { background: #da373c; }
+    .btn-Secondary { background: #4f545c; }
+    
+    .color-picker { padding: 0 !important; height: 42px; cursor: pointer; }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><a href="/">NexusBot</a></div>
+  <div class="nav-links">
+    <% if(user){ %>
+      <a href="/dashboard">Servers</a>
+      <span class="nav-user">
+        <% if(user.avatar){ %><img src="https://cdn.discordapp.com/avatars/<%=user.id%>/<%=user.avatar%>.png?size=32" class="nav-avatar"><% } %>
+        <%=user.username%>
+      </span>
+      <a href="/auth/logout" class="btn btn-sm">Logout</a>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-primary btn-sm">Login with Discord</a>
+    <% } %>
+  </div>
+</nav>
+
+<main class="container" style="max-width: 1100px;">
+  <a href="/dashboard" class="back-link">&larr; Back to servers</a>
+  <div class="page-header">
+    <h2><%=guild.name%></h2>
+    <p>Configure NexusBot for this server.</p>
+  </div>
+  
+  <% if(success){ %><div class="alert alert-success">Settings saved successfully!</div><% } %>
+  
+  <form action="/api/guilds/<%=guild.id%>/config" method="POST" class="layout-split">
+    
+    <!-- LADO ESQUERDO: Formulário -->
+    <div class="form-column">
+      <fieldset>
+        <legend>Moderation & Automations</legend>
+        <label>Log Channel</label>
+        <select name="logChannelId">
+          <option value="">-- None --</option>
+          <% textChannels.forEach(function(c) { %><option value="<%=c.id%>" <%=config.logChannelId===c.id?'selected':''%>>#<%=c.name%></option><% }) %>
+        </select>
+
+        <label>Welcome Channel</label>
+        <select name="welcomeChannelId">
+          <option value="">-- None --</option>
+          <% textChannels.forEach(function(c) { %><option value="<%=c.id%>" <%=config.welcomeChannelId===c.id?'selected':''%>>#<%=c.name%></option><% }) %>
+        </select>
+
+        <label>Auto Role</label>
+        <select name="autoroleId">
+          <option value="">-- None --</option>
+          <% roles.forEach(function(r) { %><option value="<%=r.id%>" <%=config.autoroleId===r.id?'selected':''%>><%=r.name%></option><% }) %>
+        </select>
+      </fieldset>
+      
+      <fieldset>
+        <legend>Tickets Setup & Customization</legend>
+        <label>Ticket Category</label>
+        <select name="ticketCategoryId">
+          <option value="">-- None --</option>
+          <% categories.forEach(function(c) { %><option value="<%=c.id%>" <%=config.ticketCategoryId===c.id?'selected':''%>><%=c.name%></option><% }) %>
+        </select>
+        
+        <label>Staff Role</label>
+        <select name="staffRoleId">
+          <option value="">-- None --</option>
+          <% roles.forEach(function(r) { %><option value="<%=r.id%>" <%=config.staffRoleId===r.id?'selected':''%>><%=r.name%></option><% }) %>
+        </select>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0;">
+
+        <label>Embed Title</label>
+        <input type="text" id="t-title" name="ticketPanelTitle" value="<%=config.ticketPanelTitle||''%>" placeholder="🎫 Support Tickets">
+
+        <label>Embed Description</label>
+        <textarea id="t-desc" name="ticketPanelMessage" rows="4" placeholder="Need help? Open a ticket."><%=config.ticketPanelMessage||''%></textarea>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label>Embed Color</label>
+            <input type="color" id="t-color" name="ticketPanelColor" value="<%=config.ticketPanelColor||'#5865f2'%>" class="color-picker">
+          </div>
+          <div>
+            <label>Button Color</label>
+            <select id="t-btncolor" name="ticketButtonColor">
+              <option value="Primary" <%=config.ticketButtonColor==='Primary'?'selected':''%>>Blue (Primary)</option>
+              <option value="Success" <%=config.ticketButtonColor==='Success'?'selected':''%>>Green (Success)</option>
+              <option value="Danger" <%=config.ticketButtonColor==='Danger'?'selected':''%>>Red (Danger)</option>
+              <option value="Secondary" <%=config.ticketButtonColor==='Secondary'?'selected':''%>>Gray (Secondary)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Button Text</label>
+        <input type="text" id="t-btntext" name="ticketButtonText" value="<%=config.ticketButtonText||''%>" placeholder="Open a Ticket">
+      </fieldset>
+      
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Save All Settings</button>
+    </div>
+
+    <!-- LADO DIREITO: Preview -->
+    <div class="preview-sticky">
+      <h3 style="margin-bottom: 1rem; color: #fff; font-size: 1.1rem;">Live Preview</h3>
+      <div class="discord-mockup">
+        <div class="mockup-header">
+          <div class="mockup-avatar"><img src="https://cdn.discordapp.com/embed/avatars/0.png" style="width:100%; border-radius:50%;"></div>
+          <div>
+            <span class="mockup-name">NexusBot</span><span class="mockup-tag">BOT</span>
+            <div style="font-size: 0.75rem; color: #a3a6aa; margin-top: 2px;">Today at 12:00 PM</div>
+          </div>
+        </div>
+        
+        <div class="discord-embed" id="p-embed">
+          <div class="discord-embed-title" id="p-title">🎫 Support Tickets</div>
+          <div class="discord-embed-desc" id="p-desc">Need help or have a question? Open a ticket and our team will get back to you.</div>
+        </div>
+        
+        <div class="discord-btn btn-Primary" id="p-btn">🎫 <span id="p-btntext">Open a Ticket</span></div>
+      </div>
+    </div>
+  </form>
+</main>
+
+<script>
+  // Script do Live Preview
+  const titleIn = document.getElementById('t-title');
+  const descIn = document.getElementById('t-desc');
+  const colorIn = document.getElementById('t-color');
+  const btnColorIn = document.getElementById('t-btncolor');
+  const btnTextIn = document.getElementById('t-btntext');
+
+  const pTitle = document.getElementById('p-title');
+  const pDesc = document.getElementById('p-desc');
+  const pEmbed = document.getElementById('p-embed');
+  const pBtn = document.getElementById('p-btn');
+  const pBtnText = document.getElementById('p-btntext');
+
+  function updatePreview() {
+    pTitle.innerText = titleIn.value || '🎫 Support Tickets';
+    pDesc.innerText = descIn.value || 'Need help or have a question? Open a ticket and our team will get back to you.\n\nClick the button below to get started.';
+    pEmbed.style.borderLeftColor = colorIn.value || '#5865f2';
+    pBtnText.innerText = btnTextIn.value || 'Open a Ticket';
+    pBtn.className = 'discord-btn btn-' + btnColorIn.value;
+  }
+
+  // Atualiza ao digitar
+  titleIn.addEventListener('input', updatePreview);
+  descIn.addEventListener('input', updatePreview);
+  colorIn.addEventListener('input', updatePreview);
+  btnColorIn.addEventListener('change', updatePreview);
+  btnTextIn.addEventListener('input', updatePreview);
+
+  // Inicializa com os valores carregados
+  updatePreview();
+</script>
+
+<footer class="footer">NexusBot &mdash; Open Source</footer>
+</body>
+</html>

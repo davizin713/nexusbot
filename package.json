@@ -1,0 +1,38 @@
+{
+  "name": "nexusbot",
+  "version": "1.2.0",
+  "description": "A modular Discord bot with dashboard, moderation, tickets, and server-specific configuration.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "deploy": "node src/handlers/deployCommands.js",
+    "lint": "eslint src/ dashboard/",
+    "format": "prettier --write \"src/**/*.js\" \"dashboard/**/*.js\""
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "moderation",
+    "tickets",
+    "dashboard"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "connect-mongo": "^5.1.0",
+    "discord.js": "^14.25.1",
+    "dotenv": "^16.6.1",
+    "ejs": "^3.1.9",
+    "express": "^4.22.1",
+    "express-session": "^1.19.0",
+    "mongoose": "^8.23.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "prettier": "^3.4.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

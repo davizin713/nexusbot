@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusBot</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><a href="/">NexusBot</a></div>
+  <div class="nav-links">
+    <% if(user){ %>
+      <a href="/dashboard">Servers</a>
+      <span class="nav-user">
+        <% if(user.avatar){ %><img src="https://cdn.discordapp.com/avatars/<%=user.id%>/<%=user.avatar%>.png?size=32" class="nav-avatar"><% } %>
+        <%=user.username%>
+      </span>
+      <a href="/auth/logout" class="btn btn-sm">Logout</a>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-primary btn-sm">Login with Discord</a>
+    <% } %>
+  </div>
+</nav>
+
+<main class="container hero">
+  <h1>Meet <span>NexusBot</span></h1>
+  <p class="hero-sub">Moderation, tickets, automations, and a clean web dashboard.</p>
+  
+  <div class="stats">
+    <div class="stat-card">
+      <span class="stat-num"><%=guildCount%></span>
+      <span class="stat-label">Servers</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num"><%=userCount.toLocaleString()%></span>
+      <span class="stat-label">Users</span>
+    </div>
+  </div>
+
+  <div class="cta">
+    <% if(user){ %>
+      <a href="/dashboard" class="btn btn-primary btn-lg">Manage Servers</a>
+    <% } else { %>
+      <a href="/auth/login" class="btn btn-primary btn-lg">Login with Discord</a>
+    <% } %>
+  </div>
+</main>
+
+<footer class="footer">NexusBot &mdash; Open Source</footer>
+</body>
+</html>
