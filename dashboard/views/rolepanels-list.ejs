@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Role Panels | NexusBot</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .panel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .panel-card { background: var(--bg-card, #161921); border: 1px solid var(--border, #1a1f2a); border-radius: 12px; padding: 1.5rem; transition: 0.2s; }
+    .panel-card:hover { border-color: #242a37; transform: translateY(-2px); }
+    .panel-card h3 { color: #fff; font-size: 1.05rem; margin-bottom: 0.5rem; }
+    .panel-card p { color: #a3a8b0; font-size: 0.85rem; margin-bottom: 1rem; }
+    .panel-meta { display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.8rem; color: #5c616b; }
+    .panel-status { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+    .status-active { background: rgba(35,165,89,0.1); color: #23a559; }
+    .status-draft { background: rgba(88,101,242,0.1); color: #5865f2; }
+    .new-panel-card { border: 2px dashed #242a37; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; cursor: pointer; text-decoration: none !important; }
+    .new-panel-card:hover { border-color: #5865f2; background: rgba(88,101,242,0.03); }
+    .new-panel-card span { font-size: 2.5rem; color: #5865f2; margin-bottom: 0.5rem; }
+    .new-panel-card p { color: #a3a8b0; }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-brand"><a href="/">NexusBot</a></div>
+  <div class="nav-links">
+    <% if(user){ %>
+      <a href="/dashboard">Servers</a>
+      <span class="nav-user">
+        <% if(user.avatar){ %><img src="https://cdn.discordapp.com/avatars/<%=user.id%>/<%=user.avatar%>.png?size=32" class="nav-avatar"><% } %>
+        <%=user.username%>
+      </span>
+      <a href="/auth/logout" class="btn btn-sm">Logout</a>
+    <% } %>
+  </div>
+</nav>
+
+<main class="container">
+  <a href="/dashboard/<%=guild.id%>" class="back-link">&larr; Back to settings</a>
+  <div class="page-header">
+    <h2>Role Panels</h2>
+    <p>Create and manage self-assignable role panels for <%=guild.name%>.</p>
+  </div>
+
+  <div class="panel-grid">
+    <a href="/dashboard/<%=guild.id%>/rolepanels/new" class="panel-card new-panel-card">
+      <span>+</span>
+      <p>Create New Panel</p>
+    </a>
+
+    <% panels.forEach(function(p) { %>
+      <a href="/dashboard/<%=guild.id%>/rolepanels/<%=p._id%>" class="panel-card" style="text-decoration:none;">
+        <h3><%= p.title %></h3>
+        <p><%= p.description.length > 80 ? p.description.slice(0, 80) + '...' : p.description %></p>
+        <div class="panel-meta">
+          <span><%= p.options.length %> role(s)</span>
+          <span><%= p.mode %></span>
+        </div>
+        <span class="panel-status <%= p.active ? 'status-active' : 'status-draft' %>"><%= p.active ? 'Active' : 'Draft' %></span>
+      </a>
+    <% }) %>
+  </div>
+</main>
+
+<footer class="footer">NexusBot &mdash; Open Source</footer>
+</body>
+</html>

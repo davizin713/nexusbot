@@ -2,6 +2,7 @@
 const { requireAuth, requireGuildAccess } = require('../middlewares/auth');
 const { getConfig } = require('../../src/services/guildConfigService');
 const { getLeaderboard, getTotalXpForLevel } = require('../../src/services/levelService');
+const { getPanels, getPanel } = require('../../src/services/rolePanelService');
 
 const router = Router();
 
@@ -70,7 +71,6 @@ router.get('/:guildId/leaderboard', requireAuth, requireGuildAccess, async (req,
 
   const rawLb = await getLeaderboard(guildId, 25);
 
-  // enriquecer com dados do discord
   const leaderboard = [];
   for (const entry of rawLb) {
     const member = await guild.members.fetch(entry.userId).catch(() => null);
@@ -89,6 +89,87 @@ router.get('/:guildId/leaderboard', requireAuth, requireGuildAccess, async (req,
   }
 
   res.render('leaderboard', { guild, leaderboard });
+});
+
+// Lista de painéis de roles
+router.get('/:guildId/rolepanels', requireAuth, requireGuildAccess, async (req, res) => {
+  const { guildId } = req.params;
+  const guild = res.locals.client.guilds.cache.get(guildId);
+
+  if (!guild) {
+    return res.render('error', { message: "Bot isn't in that server." });
+  }
+
+  const panels = await getPanels(guildId);
+
+  res.render('rolepanels-list', { guild, panels });
+});
+
+// Criar novo painel
+router.get('/:guildId/rolepanels/new', requireAuth, requireGuildAccess, async (req, res) => {
+  const { guildId } = req.params;
+  const guild = res.locals.client.guilds.cache.get(guildId);
+
+  if (!guild) {
+    return res.render('error', { message: "Bot isn't in that server." });
+  }
+
+  const textChannels = guild.channels.cache
+    .filter((c) => c.type === 0)
+    .map((c) => ({ id: c.id, name: c.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const roles = guild.roles.cache
+    .filter((r) => r.id !== guild.id && !r.managed)
+    .map((r) => ({ id: r.id, name: r.name, color: r.hexColor }))
+    .sort((a, b) => b.position - a.position);
+
+  res.render('rolepanel-editor', {
+    guild,
+    panel: null,
+    textChannels,
+    roles,
+    isNew: true,
+    success: false,
+    sent: false,
+    error: null,
+  });
+});
+
+// Editar painel existente
+router.get('/:guildId/rolepanels/:panelId', requireAuth, requireGuildAccess, async (req, res) => {
+  const { guildId, panelId } = req.params;
+  const guild = res.locals.client.guilds.cache.get(guildId);
+
+  if (!guild) {
+    return res.render('error', { message: "Bot isn't in that server." });
+  }
+
+  const panel = await getPanel(panelId);
+  if (!panel) {
+    return res.render('error', { message: 'Panel not found.' });
+  }
+
+  const textChannels = guild.channels.cache
+    .filter((c) => c.type === 0)
+    .map((c) => ({ id: c.id, name: c.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const roles = guild.roles.cache
+    .filter((r) => r.id !== guild.id && !r.managed)
+    .map((r) => ({ id: r.id, name: r.name, color: r.hexColor }))
+    .sort((a, b) => b.position - a.position);
+
+  res.render('rolepanel-editor', {
+    guild,
+    panel,
+    textChannels,
+    roles,
+    isNew: false,
+    success: req.query.saved === '1' || req.query.created === '1',
+    sent: req.query.sent === '1',
+    error: req.query.error || null,
+  });
 });
 
 module.exports = router;

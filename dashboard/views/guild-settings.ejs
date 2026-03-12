@@ -123,6 +123,13 @@
         <label>Button Text</label>
         <input type="text" id="t-btntext" name="ticketButtonText" value="<%=config.ticketButtonText||''%>" placeholder="Open a Ticket">
       </fieldset>
+            <fieldset>
+        <legend>Quick Links</legend>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
+          <a href="/dashboard/<%=guild.id%>/rolepanels" class="btn btn-primary" style="flex:1; text-align:center;">Role Panels</a>
+          <a href="/dashboard/<%=guild.id%>/leaderboard" class="btn" style="flex:1; text-align:center;">Leaderboard</a>
+        </div>
+      </fieldset>
       
       <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Save All Settings</button>
     </div>
