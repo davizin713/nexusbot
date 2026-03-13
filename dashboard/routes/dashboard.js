@@ -7,7 +7,8 @@ const { getPanels, getPanel } = require('../../src/services/rolePanelService');
 const router = Router();
 
 router.get('/', requireAuth, (req, res) => {
-  const botGuilds = res.locals.client.guilds.cache;
+  // Corrigido para botClient
+  const botGuilds = res.locals.botClient.guilds.cache;
 
   const manageable = req.session.guilds.filter((g) => {
     const hasPermission = (BigInt(g.permissions) & BigInt(0x20)) === BigInt(0x20);
@@ -28,7 +29,8 @@ router.get('/', requireAuth, (req, res) => {
 router.get('/:guildId', requireAuth, requireGuildAccess, async (req, res) => {
   const { guildId } = req.params;
   const config = await getConfig(guildId);
-  const guild = res.locals.client.guilds.cache.get(guildId);
+  // Corrigido para botClient
+  const guild = res.locals.botClient.guilds.cache.get(guildId);
 
   if (!guild) {
     return res.render('error', {
@@ -63,7 +65,8 @@ router.get('/:guildId', requireAuth, requireGuildAccess, async (req, res) => {
 
 router.get('/:guildId/leaderboard', requireAuth, requireGuildAccess, async (req, res) => {
   const { guildId } = req.params;
-  const guild = res.locals.client.guilds.cache.get(guildId);
+  // Corrigido para botClient
+  const guild = res.locals.botClient.guilds.cache.get(guildId);
 
   if (!guild) {
     return res.render('error', { message: "Bot isn't in that server." });
@@ -91,24 +94,23 @@ router.get('/:guildId/leaderboard', requireAuth, requireGuildAccess, async (req,
   res.render('leaderboard', { guild, leaderboard });
 });
 
-// Lista de painéis de roles
 router.get('/:guildId/rolepanels', requireAuth, requireGuildAccess, async (req, res) => {
   const { guildId } = req.params;
-  const guild = res.locals.client.guilds.cache.get(guildId);
+  // Corrigido para botClient
+  const guild = res.locals.botClient.guilds.cache.get(guildId);
 
   if (!guild) {
     return res.render('error', { message: "Bot isn't in that server." });
   }
 
   const panels = await getPanels(guildId);
-
   res.render('rolepanels-list', { guild, panels });
 });
 
-// Criar novo painel
 router.get('/:guildId/rolepanels/new', requireAuth, requireGuildAccess, async (req, res) => {
   const { guildId } = req.params;
-  const guild = res.locals.client.guilds.cache.get(guildId);
+  // Corrigido para botClient
+  const guild = res.locals.botClient.guilds.cache.get(guildId);
 
   if (!guild) {
     return res.render('error', { message: "Bot isn't in that server." });
@@ -136,10 +138,10 @@ router.get('/:guildId/rolepanels/new', requireAuth, requireGuildAccess, async (r
   });
 });
 
-// Editar painel existente
 router.get('/:guildId/rolepanels/:panelId', requireAuth, requireGuildAccess, async (req, res) => {
   const { guildId, panelId } = req.params;
-  const guild = res.locals.client.guilds.cache.get(guildId);
+  // Corrigido para botClient
+  const guild = res.locals.botClient.guilds.cache.get(guildId);
 
   if (!guild) {
     return res.render('error', { message: "Bot isn't in that server." });

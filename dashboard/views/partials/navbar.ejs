@@ -1,1 +1,23 @@
-<nav class='navbar'><div class='nav-brand'><a href='/'>NexusBot</a></div><div class='nav-links'><% if(user){ %><a href='/dashboard'>Servers</a><span class='nav-user'><% if(user.avatar){ %><img src='https://cdn.discordapp.com/avatars/<%=user.id%>/<%=user.avatar%>.png?size=32' class='nav-avatar'><% } %><%=user.username%></span><a href='/auth/logout' class='btn btn-sm'>Logout</a><% }else{ %><a href='/auth/login' class='btn btn-primary btn-sm'>Login</a><% } %></div></nav>
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">
+      <a href="/"><i class="fa-solid fa-cube"></i> NexusBot</a>
+    </div>
+    <div class="nav-links">
+      <% if(typeof user !== 'undefined' && user){ %>
+        <a href="/dashboard" class="nav-item">Servers</a>
+        <div class="nav-user">
+          <% if(user.avatar){ %>
+            <img src="https://cdn.discordapp.com/avatars/<%=user.id%>/<%=user.avatar%>.png?size=32" class="nav-avatar" alt="Avatar">
+          <% } else { %>
+            <div class="nav-avatar fallback"><i class="fa-solid fa-user"></i></div>
+          <% } %>
+          <span><%=user.username%></span>
+        </div>
+        <a href="/auth/logout" class="btn btn-ghost btn-sm">Logout <i class="fa-solid fa-right-from-bracket"></i></a>
+      <% } else { %>
+        <a href="/auth/login" class="btn btn-primary btn-sm"><i class="fa-brands fa-discord"></i> Login com Discord</a>
+      <% } %>
+    </div>
+  </div>
+</nav>

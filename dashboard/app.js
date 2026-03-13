@@ -31,8 +31,9 @@ function startDashboard(client) {
     })
   );
 
+  // A MÁGICA DA CORREÇÃO AQUI: Mudando "client" para "botClient"
   app.use((req, res, next) => {
-    res.locals.client = client;
+    res.locals.botClient = client; 
     res.locals.user = req.session?.user || null;
     next();
   });
@@ -52,7 +53,6 @@ function startDashboard(client) {
     res.status(404).render('error', { message: 'Page not found.' });
   });
 
-  // error handler
   app.use((err, req, res, next) => {
     console.error('Dashboard error:', err);
     res.status(500).render('error', { message: 'Something went wrong.' });

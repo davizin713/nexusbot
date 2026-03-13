@@ -1,68 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Role Panels | NexusBot</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <style>
-    .panel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
-    .panel-card { background: var(--bg-card, #161921); border: 1px solid var(--border, #1a1f2a); border-radius: 12px; padding: 1.5rem; transition: 0.2s; }
-    .panel-card:hover { border-color: #242a37; transform: translateY(-2px); }
-    .panel-card h3 { color: #fff; font-size: 1.05rem; margin-bottom: 0.5rem; }
-    .panel-card p { color: #a3a8b0; font-size: 0.85rem; margin-bottom: 1rem; }
-    .panel-meta { display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.8rem; color: #5c616b; }
-    .panel-status { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
-    .status-active { background: rgba(35,165,89,0.1); color: #23a559; }
-    .status-draft { background: rgba(88,101,242,0.1); color: #5865f2; }
-    .new-panel-card { border: 2px dashed #242a37; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; cursor: pointer; text-decoration: none !important; }
-    .new-panel-card:hover { border-color: #5865f2; background: rgba(88,101,242,0.03); }
-    .new-panel-card span { font-size: 2.5rem; color: #5865f2; margin-bottom: 0.5rem; }
-    .new-panel-card p { color: #a3a8b0; }
-  </style>
-</head>
-<body>
-<nav class="navbar">
-  <div class="nav-brand"><a href="/">NexusBot</a></div>
-  <div class="nav-links">
-    <% if(user){ %>
-      <a href="/dashboard">Servers</a>
-      <span class="nav-user">
-        <% if(user.avatar){ %><img src="https://cdn.discordapp.com/avatars/<%=user.id%>/<%=user.avatar%>.png?size=32" class="nav-avatar"><% } %>
-        <%=user.username%>
-      </span>
-      <a href="/auth/logout" class="btn btn-sm">Logout</a>
-    <% } %>
-  </div>
-</nav>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
 
 <main class="container">
-  <a href="/dashboard/<%=guild.id%>" class="back-link">&larr; Back to settings</a>
-  <div class="page-header">
-    <h2>Role Panels</h2>
-    <p>Create and manage self-assignable role panels for <%=guild.name%>.</p>
+  <div style="margin-bottom: 1rem;">
+    <a href="/dashboard/<%=guild.id%>" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to Settings</a>
+  </div>
+  
+  <div class="page-header" style="margin-bottom: 2.5rem;">
+    <h1 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 0.2rem; color: #fff; letter-spacing: -0.5px;">Role Panels</h1>
+    <p style="color: var(--text-muted); font-size: 1rem;">Create and manage self-assignable reaction roles for <strong><%=guild.name%></strong>.</p>
   </div>
 
-  <div class="panel-grid">
-    <a href="/dashboard/<%=guild.id%>/rolepanels/new" class="panel-card new-panel-card">
-      <span>+</span>
-      <p>Create New Panel</p>
+  <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+    
+    <!-- Botão de Criar Novo -->
+    <a href="/dashboard/<%=guild.id%>/rolepanels/new" class="glass-panel" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 200px; border: 2px dashed rgba(88, 101, 242, 0.5); text-decoration: none; transition: all 0.3s; background: rgba(88, 101, 242, 0.05);">
+      <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 1rem; box-shadow: 0 4px 15px rgba(88,101,242,0.4);">
+        <i class="fa-solid fa-plus"></i>
+      </div>
+      <h3 style="color: #fff; font-size: 1.1rem;">Create New Panel</h3>
+      <p style="color: var(--text-muted); font-size: 0.85rem;">Buttons or Dropdown</p>
     </a>
 
+    <!-- Lista de Painéis Existentes -->
     <% panels.forEach(function(p) { %>
-      <a href="/dashboard/<%=guild.id%>/rolepanels/<%=p._id%>" class="panel-card" style="text-decoration:none;">
-        <h3><%= p.title %></h3>
-        <p><%= p.description.length > 80 ? p.description.slice(0, 80) + '...' : p.description %></p>
-        <div class="panel-meta">
-          <span><%= p.options.length %> role(s)</span>
-          <span><%= p.mode %></span>
+      <a href="/dashboard/<%=guild.id%>/rolepanels/<%=p._id%>" class="glass-panel" style="padding: 1.5rem; display: flex; flex-direction: column; text-decoration: none;">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+          <h3 style="color: #fff; font-size: 1.1rem; font-weight: 700; margin: 0;"><%= p.title %></h3>
+          <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; padding: 4px 8px; border-radius: 4px; <%= p.active ? 'background: rgba(35,165,89,0.15); color: #23a559; border: 1px solid rgba(35,165,89,0.3);' : 'background: rgba(88,101,242,0.15); color: #8b9cf7; border: 1px solid rgba(88,101,242,0.3);' %>">
+            <%= p.active ? 'Active' : 'Draft' %>
+          </span>
         </div>
-        <span class="panel-status <%= p.active ? 'status-active' : 'status-draft' %>"><%= p.active ? 'Active' : 'Draft' %></span>
+        
+        <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.4; margin-bottom: 1.5rem; flex: 1;">
+          <%= p.description.length > 80 ? p.description.slice(0, 80) + '...' : p.description %>
+        </p>
+        
+        <div style="display: flex; gap: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; font-size: 0.85rem; color: #a1a9b8;">
+          <span style="display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-tags" style="color: var(--accent);"></i> <%= p.options.length %> Roles</span>
+          <span style="display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-layer-group" style="color: var(--accent);"></i> <%= p.mode === 'buttons' ? 'Buttons' : 'Dropdown' %></span>
+        </div>
       </a>
     <% }) %>
   </div>
 </main>
 
-<footer class="footer">NexusBot &mdash; Open Source</footer>
-</body>
-</html>
+<%- include('partials/footer') %>

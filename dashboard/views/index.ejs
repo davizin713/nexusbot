@@ -1,52 +1,64 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NexusBot</title>
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-<nav class="navbar">
-  <div class="nav-brand"><a href="/">NexusBot</a></div>
-  <div class="nav-links">
-    <% if(user){ %>
-      <a href="/dashboard">Servers</a>
-      <span class="nav-user">
-        <% if(user.avatar){ %><img src="https://cdn.discordapp.com/avatars/<%=user.id%>/<%=user.avatar%>.png?size=32" class="nav-avatar"><% } %>
-        <%=user.username%>
-      </span>
-      <a href="/auth/logout" class="btn btn-sm">Logout</a>
-    <% } else { %>
-      <a href="/auth/login" class="btn btn-primary btn-sm">Login with Discord</a>
-    <% } %>
-  </div>
-</nav>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
 
-<main class="container hero">
-  <h1>Meet <span>NexusBot</span></h1>
-  <p class="hero-sub">Moderation, tickets, automations, and a clean web dashboard.</p>
-  
-  <div class="stats">
-    <div class="stat-card">
-      <span class="stat-num"><%=guildCount%></span>
-      <span class="stat-label">Servers</span>
+<main class="container">
+  <div class="hero">
+    <h1>Meet <span class="hl">NexusBot</span></h1>
+    <p class="hero-sub">Moderation, tickets, XP leveling, reaction roles, and a web dashboard. Self-hostable, open source, and built to be extended.</p>
+    
+    <div class="stats-row">
+      <div class="stat-box glass-panel">
+        <span class="stat-val"><%= typeof guildCount !== 'undefined' ? guildCount : 0 %></span>
+        <span class="stat-lbl">Servers</span>
+      </div>
+      <div class="stat-box glass-panel">
+        <span class="stat-val"><%= typeof userCount !== 'undefined' ? userCount.toLocaleString() : 0 %></span>
+        <span class="stat-lbl">Users</span>
+      </div>
     </div>
-    <div class="stat-card">
-      <span class="stat-num"><%=userCount.toLocaleString()%></span>
-      <span class="stat-label">Users</span>
+
+    <div class="hero-actions">
+      <% if(typeof user !== 'undefined' && user){ %>
+        <a href="/dashboard" class="btn btn-primary btn-lg">Open Dashboard <i class="fa-solid fa-arrow-right"></i></a>
+      <% } else { %>
+        <a href="/auth/login" class="btn btn-primary btn-lg"><i class="fa-brands fa-discord"></i> Login with Discord</a>
+      <% } %>
+      <a href="https://github.com/seu-github/nexusbot" target="_blank" class="btn btn-ghost btn-lg"><i class="fa-brands fa-github"></i> GitHub</a>
     </div>
   </div>
 
-  <div class="cta">
-    <% if(user){ %>
-      <a href="/dashboard" class="btn btn-primary btn-lg">Manage Servers</a>
-    <% } else { %>
-      <a href="/auth/login" class="btn btn-primary btn-lg">Login with Discord</a>
-    <% } %>
+  <div class="features-grid">
+    <div class="feat glass-panel">
+      <div class="feat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <h3>Moderation</h3>
+      <p>Ban, kick, timeout, warnings. Persistent logs and configurable log channel.</p>
+    </div>
+    <div class="feat glass-panel">
+      <div class="feat-icon"><i class="fa-solid fa-ticket"></i></div>
+      <h3>Tickets</h3>
+      <p>Button-based tickets with private channels. Fully customizable from the dashboard.</p>
+    </div>
+    <div class="feat glass-panel">
+      <div class="feat-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+      <h3>Leveling</h3>
+      <p>XP system with rank cards and leaderboard. Members earn XP through chat activity.</p>
+    </div>
+    <div class="feat glass-panel">
+      <div class="feat-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+      <h3>Reaction Roles</h3>
+      <p>Build role panels visually in the dashboard. Buttons or dropdown, with live preview.</p>
+    </div>
+    <div class="feat glass-panel">
+      <div class="feat-icon"><i class="fa-solid fa-robot"></i></div>
+      <h3>Automations</h3>
+      <p>Welcome messages, auto role, leave logging. All configurable per server.</p>
+    </div>
+    <div class="feat glass-panel">
+      <div class="feat-icon"><i class="fa-solid fa-table-columns"></i></div>
+      <h3>Dashboard</h3>
+      <p>Web panel with Discord OAuth2. Configure everything without touching a single command.</p>
+    </div>
   </div>
 </main>
 
-<footer class="footer">NexusBot &mdash; Open Source</footer>
-</body>
-</html>
+<%- include('partials/footer') %>

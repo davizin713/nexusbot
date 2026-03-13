@@ -1,1 +1,33 @@
-<footer class='footer'>NexusBot &mdash; Open Source</footer></body></html>
+  <footer class="footer glass-panel" style="margin-top: auto; border-radius: 0; border-bottom: none; border-left: none; border-right: none;">
+    <p>NexusBot &copy; <%= new Date().getFullYear() %> &mdash; Open Source under MIT License.</p>
+  </footer>
+
+  <script>
+    const gridContainer = document.getElementById('interactive-grid');
+    const blockSize = 50;
+
+    function createGrid() {
+      const cols = Math.ceil(window.innerWidth / blockSize) + 1;
+      const rows = Math.ceil(window.innerHeight / blockSize) + 1;
+
+      gridContainer.style.width = (cols * blockSize) + 'px';
+      gridContainer.style.height = (rows * blockSize) + 'px';
+      gridContainer.style.gridTemplateColumns = 'repeat(' + cols + ', ' + blockSize + 'px)';
+
+      gridContainer.innerHTML = '';
+      var fragment = document.createDocumentFragment();
+      var total = cols * rows;
+
+      for (var i = 0; i < total; i++) {
+        var block = document.createElement('div');
+        block.className = 'grid-block';
+        fragment.appendChild(block);
+      }
+      gridContainer.appendChild(fragment);
+    }
+
+    window.addEventListener('resize', createGrid);
+    createGrid();
+  </script>
+</body>
+</html>

@@ -1,149 +1,150 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><%= isNew ? 'New' : 'Edit' %> Role Panel | NexusBot</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <style>
-    .editor-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
-    @media(max-width:900px) { .editor-layout { grid-template-columns: 1fr; } }
-    .preview-sticky { position: sticky; top: 90px; }
-    
-    .discord-mockup { background: #36393f; border-radius: 8px; padding: 1.25rem; font-family: 'gg sans','Noto Sans',sans-serif; color: #dcddde; }
-    .mockup-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; }
-    .mockup-avatar { width: 40px; height: 40px; border-radius: 50%; background: #5865f2; overflow: hidden; }
-    .mockup-avatar img { width: 100%; border-radius: 50%; }
-    .mockup-name { color: #fff; font-weight: 600; }
-    .mockup-tag { color: #fff; font-size: 0.7rem; background: #5865f2; padding: 1px 5px; border-radius: 3px; margin-left: 5px; }
-    .mockup-time { font-size: 0.72rem; color: #72767d; margin-top: 2px; }
-    
-    .discord-embed { background: #2f3136; border-left: 4px solid #5865f2; border-radius: 4px; padding: 1rem; margin-top: 0.5rem; }
-    .discord-embed-title { color: #fff; font-weight: 600; margin-bottom: 0.4rem; }
-    .discord-embed-desc { font-size: 0.875rem; line-height: 1.4; white-space: pre-wrap; color: #dcddde; }
-    
-    .mock-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.75rem; }
-    .mock-btn { padding: 6px 14px; border-radius: 3px; font-size: 0.85rem; font-weight: 500; background: #4f545c; color: #fff; display: inline-flex; align-items: center; gap: 6px; }
-    .mock-select { background: #202225; border: 1px solid #40444b; border-radius: 4px; padding: 8px 12px; color: #72767d; font-size: 0.85rem; margin-top: 0.75rem; width: 100%; }
-    
-    .role-list { margin-top: 1rem; }
-    .role-item { display: grid; grid-template-columns: 60px 1fr 1fr auto; gap: 0.5rem; align-items: center; padding: 0.75rem; background: rgba(0,0,0,0.15); border-radius: 8px; margin-bottom: 0.5rem; }
-    .role-item input, .role-item select { padding: 0.5rem; background: #12151c; border: 1px solid #1a1f2a; border-radius: 6px; color: #fff; font-size: 0.85rem; font-family: inherit; }
-    .role-item input:focus, .role-item select:focus { border-color: #5865f2; outline: none; }
-    .remove-role { background: #da373c; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
-    .remove-role:hover { background: #a12d2f; }
-    
-    .add-role-btn { margin-top: 0.75rem; background: rgba(88,101,242,0.1); color: #5865f2; border: 1px dashed #5865f2; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; width: 100%; }
-    .add-role-btn:hover { background: rgba(88,101,242,0.2); }
-    
-    .action-buttons { display: flex; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
-    .action-buttons .btn { flex: 1; text-align: center; min-width: 120px; }
-    .btn-green { background: #23a559; color: #fff; }
-    .btn-green:hover { background: #1a8a47; }
-    .btn-red { background: #da373c; color: #fff; }
-    .btn-red:hover { background: #a12d2f; }
-    
-    .alert-info { background: rgba(88,101,242,0.08); color: #8b9cf7; border: 1px solid rgba(88,101,242,0.15); padding: 0.85rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.88rem; }
-    .alert-error { background: rgba(218,55,60,0.08); color: #da373c; border: 1px solid rgba(218,55,60,0.15); padding: 0.85rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.88rem; }
-    .alert-sent { background: rgba(35,165,89,0.08); color: #23a559; border: 1px solid rgba(35,165,89,0.15); padding: 0.85rem; border-radius: 6px; margin-bottom: 1rem; font-size: 0.88rem; }
-    
-    .color-input { padding: 0 !important; height: 40px; cursor: pointer; border: none !important; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  </style>
-</head>
-<body>
-<nav class="navbar">
-  <div class="nav-brand"><a href="/">NexusBot</a></div>
-  <div class="nav-links">
-    <% if(user){ %>
-      <a href="/dashboard">Servers</a>
-      <span class="nav-user">
-        <% if(user.avatar){ %><img src="https://cdn.discordapp.com/avatars/<%=user.id%>/<%=user.avatar%>.png?size=32" class="nav-avatar"><% } %>
-        <%=user.username%>
-      </span>
-      <a href="/auth/logout" class="btn btn-sm">Logout</a>
-    <% } %>
-  </div>
-</nav>
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
 
-<main class="container" style="max-width: 1100px;">
-  <a href="/dashboard/<%=guild.id%>/rolepanels" class="back-link">&larr; Back to panels</a>
+<style>
+  /* Premium Form Elements */
+  .settings-card { background: rgba(18, 20, 29, 0.7); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .settings-card h4 { font-size: 1.1rem; color: #fff; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .premium-input { background: #0b0c10 !important; border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 8px; color: #fff; padding: 0.8rem 1rem; width: 100%; transition: all 0.2s; font-family: inherit; }
+  .premium-input:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(88,101,242,0.2) !important; outline: none; }
+  .color-input { padding: 0 !important; height: 48px; cursor: pointer; border: none !important; border-radius: 8px; overflow: hidden; width: 100%; }
+
+  /* Role Items (Linhas de cargos) */
+  .role-item { display: grid; grid-template-columns: 80px 1fr 1fr auto; gap: 0.75rem; align-items: center; padding: 1rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; transition: 0.2s; }
+  .role-item:hover { border-color: rgba(88,101,242,0.3); }
+  .remove-role { background: rgba(218,55,60,0.1); color: var(--danger); border: 1px solid rgba(218,55,60,0.3); padding: 0.75rem; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+  .remove-role:hover { background: var(--danger); color: #fff; }
+
+  /* MOCKUP HYPER-REALISTA DO DISCORD */
+  .discord-mockup { background: #313338; border-radius: 8px; padding: 1.25rem; font-family: 'gg sans', 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #dbdee1; box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.02); }
+  .mockup-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 6px; }
+  .mockup-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
+  .mockup-name { color: #f2f3f5; font-weight: 600; font-size: 1rem; }
+  .mockup-tag { background: #5865f2; color: #fff; font-size: 0.65rem; font-weight: 600; padding: 2px 4px; border-radius: 3px; margin-left: 4px; vertical-align: middle; }
+  .mockup-time { font-size: 0.75rem; color: #949ba4; margin-left: 6px; vertical-align: middle; }
   
-  <div class="page-header">
-    <h2><%= isNew ? 'Create New' : 'Edit' %> Role Panel</h2>
-    <p>Design your role selection panel and preview it live.</p>
+  .discord-embed { background: #2b2d31; border-left: 4px solid #5865f2; border-radius: 4px; padding: 1rem; margin-top: 4px; margin-left: 56px; }
+  .discord-embed-title { color: #f2f3f5; font-weight: 600; margin-bottom: 8px; font-size: 1rem; }
+  .discord-embed-desc { font-size: 0.875rem; line-height: 1.375; white-space: pre-wrap; color: #dbdee1; }
+  
+  /* Botões e Selects do Mockup */
+  .mock-components { margin-left: 56px; margin-top: 8px; }
+  .mock-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mock-btn { background: #4e5058; color: #dbdee1; padding: 8px 16px; border-radius: 4px; font-size: 0.875rem; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; cursor: default; }
+  .mock-select { background: #1e1f22; border: 1px solid #1e1f22; color: #dbdee1; padding: 10px 12px; border-radius: 4px; font-size: 0.875rem; width: 100%; max-width: 400px; display: flex; justify-content: space-between; align-items: center; }
+  
+  .save-bar { position: sticky; bottom: 20px; z-index: 50; background: rgba(18, 20, 29, 0.95); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-top: 2rem; }
+</style>
+
+<main class="container" style="max-width: 1200px;">
+  <div style="margin-bottom: 1rem;">
+    <a href="/dashboard/<%=guild.id%>/rolepanels" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to Panels</a>
+  </div>
+  
+  <div class="page-header" style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2.2rem; font-weight: 800; color: #fff;"><%= isNew ? 'Create New' : 'Edit' %> Role Panel</h1>
+    <p style="color: var(--text-muted);">Design your role selection panel and preview it live.</p>
   </div>
 
-  <% if(success){ %><div class="alert-info">Panel saved successfully!</div><% } %>
-  <% if(sent){ %><div class="alert-sent">Panel sent to Discord!</div><% } %>
-  <% if(error === 'nochannel'){ %><div class="alert-error">Select a channel before sending.</div><% } %>
-  <% if(error === 'noroles'){ %><div class="alert-error">Add at least one role before sending.</div><% } %>
-  <% if(error === 'sendfailed'){ %><div class="alert-error">Failed to send. Check bot permissions in that channel.</div><% } %>
+  <% if(success){ %><div class="alert alert-success glass-panel" style="margin-bottom: 1.5rem;"><i class="fa-solid fa-check"></i> Panel saved successfully!</div><% } %>
+  <% if(sent){ %><div class="alert alert-success glass-panel" style="margin-bottom: 1.5rem;"><i class="fa-solid fa-paper-plane"></i> Panel sent to Discord!</div><% } %>
+  <% if(error){ %>
+    <div class="alert glass-panel" style="background: rgba(218,55,60,0.1); border-color: rgba(218,55,60,0.3); color: var(--danger); margin-bottom: 1.5rem;">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <% if(error === 'nochannel'){ %>Please select a channel before sending.<% } %>
+      <% if(error === 'noroles'){ %>Please add at least one role before sending.<% } %>
+      <% if(error === 'sendfailed'){ %>Failed to send. Check if NexusBot has permission to send messages and embeds in that channel.<% } %>
+    </div>
+  <% } %>
 
-  <div class="editor-layout">
-    <!-- LEFT: Form -->
+  <div class="dashboard-layout" style="grid-template-columns: 1fr 450px; gap: 2rem;">
+    
+    <!-- LADO ESQUERDO: Formulário -->
     <div>
       <form id="panelForm" action="/api/guilds/<%=guild.id%>/rolepanels<%= isNew ? '' : '/' + panel._id %>" method="POST">
-        <fieldset>
-          <legend>Embed Settings</legend>
-          <label>Title</label>
-          <input type="text" id="rp-title" name="title" value="<%= panel ? panel.title : '' %>" placeholder="Choose Your Roles">
+        
+        <!-- Bloco 1: Aparência -->
+        <div class="settings-card">
+          <h4><i class="fa-solid fa-palette" style="color: var(--accent);"></i> Embed Settings</h4>
           
-          <label>Description</label>
-          <textarea id="rp-desc" name="description" rows="3" placeholder="Click a button to get a role."><%= panel ? panel.description : '' %></textarea>
+          <div class="form-group">
+            <label>Embed Title</label>
+            <input type="text" id="rp-title" name="title" value="<%= panel ? panel.title : '' %>" class="premium-input" placeholder="Choose Your Roles">
+          </div>
           
-          <div class="two-col">
-            <div>
+          <div class="form-group">
+            <label>Embed Description</label>
+            <textarea id="rp-desc" name="description" rows="3" class="premium-input" placeholder="Click a button below to get your role."><%= panel ? panel.description : '' %></textarea>
+          </div>
+          
+          <div class="row-2">
+            <div class="form-group">
               <label>Embed Color</label>
-              <input type="color" id="rp-color" name="color" value="<%= panel ? panel.color : '#5865f2' %>" class="color-input">
+              <input type="color" id="rp-color" name="color" value="<%= panel ? panel.color : '#5865f2' %>" class="premium-input color-input">
             </div>
-            <div>
+            <div class="form-group">
               <label>Display Mode</label>
-              <select id="rp-mode" name="mode">
+              <select id="rp-mode" name="mode" class="premium-input">
                 <option value="buttons" <%= panel && panel.mode === 'buttons' ? 'selected' : '' %>>Buttons</option>
                 <option value="dropdown" <%= panel && panel.mode === 'dropdown' ? 'selected' : '' %>>Dropdown Menu</option>
               </select>
             </div>
           </div>
 
-          <label>Send to Channel</label>
-          <select name="channelId">
-            <option value="">-- Select Channel --</option>
-            <% textChannels.forEach(function(c) { %>
-              <option value="<%=c.id%>" <%= panel && panel.channelId === c.id ? 'selected' : '' %>>#<%=c.name%></option>
-            <% }) %>
-          </select>
-        </fieldset>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>Send to Channel</label>
+            <select name="channelId" class="premium-input">
+              <option value="">-- Select Channel --</option>
+              <% textChannels.forEach(function(c) { %>
+                <option value="<%=c.id%>" <%= panel && panel.channelId === c.id ? 'selected' : '' %>># <%=c.name%></option>
+              <% }) %>
+            </select>
+            <div class="help-text">Where the bot will post this panel.</div>
+          </div>
+        </div>
 
-        <fieldset>
-          <legend>Roles</legend>
+        <!-- Bloco 2: Cargos -->
+        <div class="settings-card">
+          <h4><i class="fa-solid fa-tags" style="color: var(--accent);"></i> Manage Roles</h4>
+          
           <div class="role-list" id="roleList">
             <% if(panel && panel.options.length > 0) { %>
               <% panel.options.forEach(function(opt, i) { %>
-                <div class="role-item" data-index="<%= i %>">
-                  <input type="text" class="opt-emoji" placeholder="emoji" value="<%= opt.emoji || '' %>">
-                  <input type="text" class="opt-label" placeholder="Button label" value="<%= opt.label %>">
-                  <select class="opt-role">
+                <div class="role-item">
+                  <input type="text" class="opt-emoji premium-input" placeholder="⚽" value="<%= opt.emoji || '' %>" style="padding: 0.6rem; text-align: center;">
+                  <input type="text" class="opt-label premium-input" placeholder="Label (e.g. Sports)" value="<%= opt.label %>" style="padding: 0.6rem;">
+                  <select class="opt-role premium-input" style="padding: 0.6rem;">
+                    <option value="">-- Select Role --</option>
                     <% roles.forEach(function(r) { %>
-                      <option value="<%=r.id%>" <%= opt.roleId === r.id ? 'selected' : '' %>><%=r.name%></option>
+                      <option value="<%=r.id%>" <%= opt.roleId === r.id ? 'selected' : '' %>>@ <%=r.name%></option>
                     <% }) %>
                   </select>
-                  <button type="button" class="remove-role" onclick="removeRole(this)">X</button>
+                  <button type="button" class="remove-role" onclick="removeRole(this)" title="Remove Role"><i class="fa-solid fa-trash"></i></button>
                 </div>
               <% }) %>
             <% } %>
           </div>
-          <button type="button" class="add-role-btn" onclick="addRole()">+ Add Role</button>
-        </fieldset>
+          
+          <button type="button" class="btn btn-ghost" onclick="addRole()" style="width: 100%; border: 2px dashed rgba(88,101,242,0.5); color: #fff; padding: 1rem; margin-top: 0.5rem;">
+            <i class="fa-solid fa-plus" style="color: var(--accent);"></i> Add Another Role
+          </button>
+        </div>
 
         <input type="hidden" name="options" id="optionsJson">
         
-        <div class="action-buttons">
-          <button type="submit" class="btn btn-primary" onclick="prepareSubmit()">Save Panel</button>
-          <% if(!isNew) { %>
-            <button type="button" class="btn btn-green" onclick="sendPanel()">Send to Discord</button>
-            <button type="button" class="btn btn-red" onclick="deletePanel()">Delete</button>
-          <% } %>
+        <!-- Barra de Ações -->
+        <div class="save-bar">
+          <div>
+            <strong style="color: #fff; font-size: 1rem;"><%= isNew ? 'Unsaved Panel' : 'Panel Settings' %></strong>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Save your changes to update the configuration.</p>
+          </div>
+          <div style="display: flex; gap: 1rem;">
+            <% if(!isNew) { %>
+              <button type="button" class="btn" style="background: rgba(218,55,60,0.1); color: var(--danger);" onclick="deletePanel()"><i class="fa-solid fa-trash"></i> Delete</button>
+              <button type="button" class="btn" style="background: rgba(35,165,89,0.1); color: var(--success); border: 1px solid rgba(35,165,89,0.3);" onclick="sendPanel()"><i class="fa-brands fa-discord"></i> Send to Server</button>
+            <% } %>
+            <button type="submit" class="btn btn-primary" onclick="prepareSubmit()"><i class="fa-solid fa-floppy-disk"></i> Save Panel</button>
+          </div>
         </div>
       </form>
 
@@ -153,29 +154,30 @@
       <% } %>
     </div>
 
-    <!-- RIGHT: Preview -->
-    <div class="preview-sticky">
-      <h3 style="color:#fff; margin-bottom: 1rem; font-size: 1rem;">Live Preview</h3>
+    <!-- LADO DIREITO: Preview Fixo -->
+    <div style="position: sticky; top: 100px; align-self: start;">
+      <div style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 1rem; letter-spacing: 1px;"><i class="fa-solid fa-eye"></i> Discord Live Preview</div>
+      
       <div class="discord-mockup">
         <div class="mockup-header">
-          <div class="mockup-avatar"><img src="https://cdn.discordapp.com/embed/avatars/0.png"></div>
-          <div>
-            <span class="mockup-name">NexusBot</span><span class="mockup-tag">BOT</span>
-            <div class="mockup-time">Today at 12:00 PM</div>
+          <img src="https://cdn.discordapp.com/embed/avatars/0.png" class="mockup-avatar">
+          <div style="line-height: 1.2;">
+            <span class="mockup-name">NexusBot</span><span class="mockup-tag"><i class="fa-solid fa-check" style="font-size: 8px;"></i> BOT</span>
+            <span class="mockup-time">Today at 12:00 PM</span>
           </div>
         </div>
         <div class="discord-embed" id="prev-embed">
           <div class="discord-embed-title" id="prev-title">Choose Your Roles</div>
-          <div class="discord-embed-desc" id="prev-desc">Click a button to get a role.</div>
+          <div class="discord-embed-desc" id="prev-desc">Click a button below to get your role.</div>
         </div>
-        <div id="prev-components"></div>
+        <div class="mock-components" id="prev-components"></div>
       </div>
     </div>
+    
   </div>
 </main>
 
 <script>
-  // Dados dos roles do servidor
   const serverRoles = <%- JSON.stringify(roles) %>;
 
   function getRoleOptions() {
@@ -197,16 +199,17 @@
     const div = document.createElement('div');
     div.className = 'role-item';
 
-    let roleOptions = '';
+    let roleOptions = '<option value="">-- Select Role --</option>';
     serverRoles.forEach(function(r) {
-      roleOptions += '<option value="' + r.id + '">' + r.name + '</option>';
+      roleOptions += `<option value="${r.id}">@ ${r.name}</option>`;
     });
 
-    div.innerHTML =
-      '<input type="text" class="opt-emoji" placeholder="emoji">' +
-      '<input type="text" class="opt-label" placeholder="Button label">' +
-      '<select class="opt-role">' + roleOptions + '</select>' +
-      '<button type="button" class="remove-role" onclick="removeRole(this)">X</button>';
+    div.innerHTML = `
+      <input type="text" class="opt-emoji premium-input" placeholder="⚽" style="padding: 0.6rem; text-align: center;">
+      <input type="text" class="opt-label premium-input" placeholder="Label (e.g. Sports)" style="padding: 0.6rem;">
+      <select class="opt-role premium-input" style="padding: 0.6rem;">${roleOptions}</select>
+      <button type="button" class="remove-role" onclick="removeRole(this)" title="Remove Role"><i class="fa-solid fa-trash"></i></button>
+    `;
 
     list.appendChild(div);
     attachListeners(div);
@@ -232,7 +235,7 @@
     var modeEl = document.getElementById('rp-mode');
 
     document.getElementById('prev-title').innerText = titleEl.value || 'Choose Your Roles';
-    document.getElementById('prev-desc').innerText = descEl.value || 'Click a button to get a role.';
+    document.getElementById('prev-desc').innerText = descEl.value || 'Click a button below to get your role.';
     document.getElementById('prev-embed').style.borderLeftColor = colorEl.value || '#5865f2';
 
     var opts = getRoleOptions();
@@ -244,7 +247,7 @@
     if (modeEl.value === 'dropdown') {
       var sel = document.createElement('div');
       sel.className = 'mock-select';
-      sel.innerText = 'Choose a role...';
+      sel.innerHTML = '<span>Choose a role...</span> <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>';
       compDiv.appendChild(sel);
     } else {
       var wrap = document.createElement('div');
@@ -252,7 +255,7 @@
       opts.forEach(function(o) {
         var btn = document.createElement('div');
         btn.className = 'mock-btn';
-        btn.innerText = (o.emoji ? o.emoji + ' ' : '') + o.label;
+        btn.innerHTML = (o.emoji ? `<span>${o.emoji}</span> ` : '') + o.label;
         wrap.appendChild(btn);
       });
       compDiv.appendChild(wrap);
@@ -269,24 +272,19 @@
   }
 
   function deletePanel() {
-    if (confirm('Delete this panel permanently?')) {
+    if (confirm('Are you sure you want to delete this panel permanently? This action cannot be undone.')) {
       document.getElementById('deleteForm').submit();
     }
   }
 
   // Attach listeners to existing items
   document.querySelectorAll('.role-item').forEach(function(el) { attachListeners(el); });
-
-  // Attach to main inputs
   document.getElementById('rp-title').addEventListener('input', updatePreview);
   document.getElementById('rp-desc').addEventListener('input', updatePreview);
   document.getElementById('rp-color').addEventListener('input', updatePreview);
   document.getElementById('rp-mode').addEventListener('change', updatePreview);
 
-  // Init
   updatePreview();
 </script>
 
-<footer class="footer">NexusBot &mdash; Open Source</footer>
-</body>
-</html>
+<%- include('partials/footer') %>
